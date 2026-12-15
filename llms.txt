@@ -2,6 +2,13 @@
 
 > K&H Payment Gateway (K&H Pénzforgalmi Szolgáltató, khpos.hu) eAPI v1.0 client for Go 1.27+, MIT. Standard-library core package `khpayment` (import github.com/Appforge-Solution/laravel-go-kh-payment); `laravelkh` registers *khpayment.Manager with Laravel Go (go.laravel.com v0.3.0).
 
+## Entry points
+
+- [Quickstart and configuration](https://github.com/Appforge-Solution/laravel-go-kh-payment/blob/main/README.md)
+- [Security policy](https://github.com/Appforge-Solution/laravel-go-kh-payment/blob/main/SECURITY.md)
+- [Integration skill](https://github.com/Appforge-Solution/laravel-go-kh-payment/blob/main/skills/laravel-go-kh-payment/SKILL.md)
+- [API reference on pkg.go.dev](https://pkg.go.dev/github.com/Appforge-Solution/laravel-go-kh-payment)
+
 ## Install
 
 - go get github.com/Appforge-Solution/laravel-go-kh-payment

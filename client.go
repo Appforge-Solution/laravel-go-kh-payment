@@ -33,6 +33,7 @@ type Config struct {
 	Now              func() time.Time
 }
 
+// String formats the account settings with the private key redacted.
 func (c Config) String() string {
 	return fmt.Sprintf("khpayment.Config{Name:%q MerchantID:%q Currency:%q Environment:%s PrivateKey:[redacted]}", c.Name, c.MerchantID, c.Currency, c.Environment)
 }
@@ -127,6 +128,7 @@ func (c *Client) Environment() Environment { return c.environment }
 // BaseURL returns the API base URL in use.
 func (c *Client) BaseURL() string { return c.baseURL }
 
+// String identifies the client and environment without exposing the private key.
 func (c *Client) String() string {
 	return fmt.Sprintf("khpayment.Client{Name:%q MerchantID:%q Environment:%s PrivateKey:[redacted]}", c.name, c.merchantID, c.environment)
 }

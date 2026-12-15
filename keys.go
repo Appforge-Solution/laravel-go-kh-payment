@@ -25,7 +25,9 @@ const (
 
 // Base URLs of the eAPI v1.0.
 const (
-	SandboxURL    = "https://api.sandbox.khpos.hu/api/v1.0"
+	// SandboxURL is the K&H integration endpoint for eAPI v1.0.
+	SandboxURL = "https://api.sandbox.khpos.hu/api/v1.0"
+	// ProductionURL is the live K&H endpoint for eAPI v1.0.
 	ProductionURL = "https://api.khpos.hu/api/v1.0"
 )
 
@@ -45,6 +47,7 @@ func (e Environment) PublicKeyPEM() string {
 	return sandboxPublicKey
 }
 
+// String returns the environment name used in logs.
 func (e Environment) String() string {
 	if e == Production {
 		return "production"

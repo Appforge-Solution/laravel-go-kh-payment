@@ -35,6 +35,7 @@ func From(ctx context.Context) *khpayment.Manager {
 
 var validName = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
+// Register loads K&H account settings and binds the payment manager to Laravel.
 func (provider) Register(app *laravel.Registrar) error {
 	cfg, err := Load(app.Env())
 	if err != nil {

@@ -31,6 +31,7 @@ type APIError struct {
 	ResultMessage string
 }
 
+// Error formats the HTTP status and any diagnostic result code and message.
 func (e *APIError) Error() string {
 	msg := fmt.Sprintf("khpayment: gateway returned HTTP %d", e.HTTPStatus)
 	if e.ResultCode != nil {
