@@ -1,0 +1,37 @@
+# laravel-go-kh-payment
+
+> K&H Payment Gateway (K&H Pénzforgalmi Szolgáltató, khpos.hu) eAPI v1.0 client for Go 1.27+, MIT. Standard-library core package `khpayment` (import github.com/Appforge-Solution/laravel-go-kh-payment); `laravelkh` registers *khpayment.Manager with Laravel Go (go.laravel.com v0.3.0).
+
+## Install
+
+- go get github.com/Appforge-Solution/laravel-go-kh-payment
+- Agent skill: npx skills add Appforge-Solution/laravel-go-kh-payment
+
+## Laravel Go
+
+- laravel.Options{Packages: []laravel.Package{laravelkh.New()}}; resolve with laravelkh.From(ctx) (*khpayment.Manager). laravelkh.Load(env) returns the ManagerConfig.
+- Env: KH_PAYMENT_SANDBOX (default true; false = production), KH_PAYMENT_ACCOUNT, KH_PAYMENT_GATEWAY_PUBLIC_KEY, KH_PAYMENT_BASE_URL, KH_PAYMENT_{HUF,EUR,USD}_MERCHANT_ID + _PRIVATE_KEY (PEM, "\n"-escaped PEM or path), KH_PAYMENT_ACCOUNTS=name1,name2 with KH_PAYMENT_<NAME>_MERCHANT_ID/_PRIVATE_KEY/_CURRENCY. Blank accounts skipped; half-configured accounts fail at boot.
+
+## API
+
+- khpayment.New(Config) (*Client, error). Config{Name, MerchantID, PrivateKey, Currency, Environment (Sandbox|Production), GatewayPublicKey, BaseURL, HTTPClient, Now}. String/GoString/LogValue redact the key.
+- Client: Init(ctx, PaymentRequest) (*PaymentResult, error); ProcessURL(payID) (string, error); Status(ctx, payID); Close(ctx, payID, totalAmount int64 /*0 = full*/); Reverse(ctx, payID); Refund(ctx, payID, amount int64 /*0 = full*/); Echo(ctx) (*EchoResult, error) POST; EchoGet(ctx) GET; VerifyReturn(url.Values) (*PaymentResult, error); MerchantID(), Currency(), Name(), Environment(), BaseURL().
+- NewManager(ManagerConfig{Default, Accounts []Config}) (*Manager, error): Account(name), Default(), ForCurrency(cur), Accounts(), Init(ctx, req) (routes by currency), VerifyReturn(url.Values) (any account).
+- PaymentRequest{OrderNo (≤10 digits), TotalAmount int64 (minor units), Currency (HUF default|EUR|USD), ReturnURL (≤300), ReturnMethod (POST default|GET), Cart []CartItem{Name ≤20, Quantity ≥1, Amount line total, Description ≤40} (1–2, sum = total), AuthorizeOnly, PayMethod (card|card#LVP), CustomPayment, CustomExpiry, Language (hu default), TTLSec (300–1800), MerchantData (raw; Base64 ≤255), Customer *Customer, Order *Order}.
+- PaymentResult{PayID, DTTM, ResultCode, ResultMessage, PaymentStatus, AuthCode, CustomerCode, StatusDetail, MerchantData (decoded on return), Raw}; OK(), IsPaid(). EchoResult{DTTM, ResultCode, ResultMessage}; OK().
+- PaymentStatus 1..10: StatusInitiated, StatusInProgress, StatusCancelled, StatusConfirmed, StatusReversed, StatusDenied, StatusWaitingForSettlement, StatusSettled, StatusRefundProcessing, StatusReturned; String(), Valid(), IsPaid() (4,7,8), IsFailed() (3,5,6), IsPending(), IsRefunded(), CanClose(), CanReverse(), CanRefund().
+- Errors: ErrValidation, ErrConfiguration, ErrInvalidSignature, ErrInvalidResponse, ErrTransport, ErrAPI; *APIError{HTTPStatus, ResultCode *int, ResultMessage} (unsigned non-200).
+- Helpers: TextToSign(values...), FormatDTTM(time.Time), ParsePrivateKey, ParsePublicKey, SandboxURL, ProductionURL, Environment.PublicKeyPEM().
+
+## Protocol rules
+
+- RSA PKCS#1 v1.5 SHA-256, Base64; values in spec order joined by "|", absent optionals skipped, booleans true/false, raw UTF-8.
+- Answers: payId|dttm|resultCode|resultMessage|paymentStatus|authCode|customerCode|statusDetail (echo: dttm|resultCode|resultMessage). Return: payId|dttm|resultCode|resultMessage|paymentStatus|authCode|merchantData|statusDetail.
+- dttm YYYYMMDDHHMMSS Europe/Budapest. Amounts minor units; HUF multiples of 100.
+
+## Links
+
+- Source: https://github.com/Appforge-Solution/laravel-go-kh-payment
+- PHP: https://github.com/Appforge-Solution/laravel-kh-payment · Rust: https://github.com/Appforge-Solution/laravel-rust-kh-payment
+- Protocol: https://github.com/khpos/Payment-gateway_EN/wiki
+- Maintainer: [AppForge Solution Kft.](https://appforge.hu) — custom enterprise ERP, e-commerce, and production AI engineering in Budapest & the EU.
